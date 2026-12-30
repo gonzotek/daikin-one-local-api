@@ -7,7 +7,7 @@
 > 4. **Git & Versioning Policy:** Agents may commit verified changes locally, but **never push to remote**. Releases use CalVer `YYYY.M.N` (year.month.releaseInteger, e.g., `2026.12.1`, `2026.12.2`, `2027.1.1`) via [scripts/release.sh](scripts/release.sh).
 
 **Last Updated:** 2026-12-30  
-**Current Phase:** Phase 0 Complete → Ready for Phase 1 (Protocol Verification & Sanitized Fixtures)
+**Current Phase:** Phase 1 Complete → Ready for Phase 2 (Standalone PyPI Client Library `aiodaikin-one-local`)
 
 ---
 
@@ -21,7 +21,7 @@
 - [x] Update [README.md](README.md) with project overview, prerequisites, and architecture.
 - [x] Create [LICENSE](LICENSE) (Apache License 2.0, `Copyright 2026 A. Cassidy Napoli`).
 - [x] Create [scripts/release.sh](scripts/release.sh) for `YYYY.M.N` CalVer release tagging (local commit + tag only; prints push commands for human).
-- [ ] **[Human Action] Push Phase 0 commits to GitHub** once reviewed (`git push origin main`).
+- [x] **[Human Action] Push Phase 0 commits to GitHub** once reviewed (`git push origin main`).
 
 ---
 
@@ -29,10 +29,10 @@
 
 Goal: Confirm the exact v1.0 JSON schemas, field names, enum values, mDNS TXT records, and error responses from real Daikin One hardware before writing the client library.
 
-- [ ] **[Human Action] Enable Local API on physical Daikin One thermostat(s):**
+- [x] **[Human Action] Enable Local API on physical Daikin One thermostat(s):**
   1. On the thermostat touchscreen, navigate to **Settings → Wi-Fi → Local API** and toggle it **ON**.
   2. Confirm the thermostat is on the same LAN/VLAN as your development machine (mDNS does not cross subnets without an mDNS reflector).
-- [ ] **[Human Action] Capture mDNS advertisement & `GET` responses for fixture creation:**
+- [x] **[Human Action] Capture mDNS advertisement & `GET` responses for fixture creation:**
   1. On macOS, discover the thermostat(s) via mDNS:
      ```bash
      dns-sd -B _http._tcp local
@@ -47,8 +47,8 @@ Goal: Confirm the exact v1.0 JSON schemas, field names, enum values, mDNS TXT re
      curl -i "http://<THERMOSTAT_IP>/query/info"
      ```
   3. Paste the outputs into the chat (or save locally outside git) so we can analyze every field and produce **sanitized** fixtures using RFC 5737 IPs (`192.0.2.10`), dummy MACs (`00:00:5E:00:53:01`), and placeholder serials/hostnames.
-- [ ] Verify exact `POST /control` and `POST /settings` parameter names, valid enum/range values, deadband rules, and error response formats against the official Daikin One Local API v1.0 specification and hardware behavior.
-- [ ] Document the verified v1.0 protocol contract (endpoints, payload schemas, equipment-specific capabilities like `P1P2`/`S21` fan/dry support) for use by the client library and integration.
+- [x] **[Human Action] Verify exact `POST /control` and `POST /settings` behavior & error responses** (safe no-op + invalid-param probes against live thermostat, cross-checked with Daikin One Local API v1.0 spec — confirmed HTTP `200 OK` empty body on success and HTTP `200 OK` JSON `{"error":true,"reason":"..."}` on validation errors).
+- [x] Document the verified v1.0 protocol contract ([docs/protocol-v1.md](docs/protocol-v1.md)) and commit sanitized fixtures ([tests/fixtures/](tests/fixtures/)) using RFC 5737/7042 placeholders for use by `aiodaikin-one-local` and `daikin_one_local`.
 
 ---
 
@@ -65,7 +65,7 @@ Goal: Build a clean, strictly typed, async Python library with zero Home Assista
 - [ ] Implement async client accepting an injected `aiohttp.ClientSession` (with optional context-managed session for standalone CLI/script use).
 - [ ] Implement typed data models for `GET /` (device/API info) and `GET /query/info` (thermostat telemetry/state) with safe handling of unknown/future fields.
 - [ ] Implement capability detection keyed on `api_ver`, `model`, `type`, and payload fields (ready for future `api_ver >= 2` adapters).
-- [ ] Implement `POST /control` and `POST /settings` with `application/x-www-form-urlencoded` encoding, input validation, and typed exception hierarchy (`DaikinLocalError`, `DaikinConnectionError`, `DaikinTimeoutError`, `DaikinInvalidResponseError`).
+- [ ] Implement `POST /control` and `POST /settings` with `application/x-www-form-urlencoded` encoding, input validation, HTTP `200 OK` `{"error":true,"reason":"..."}` error-envelope parsing, and typed exception hierarchy (`DaikinLocalError`, `DaikinAPIError`, `DaikinConnectionError`, `DaikinTimeoutError`, `DaikinInvalidResponseError`).
 - [ ] Write comprehensive unit tests using sanitized fixtures from Phase 1 (`aioresponses` or `pytest-aiohttp`).
 - [ ] **[Human Action] Tag & publish `aiodaikin-one-local` initial `YYYY.M.N` release (e.g., `2026.12.1` or `2027.1.1`) to PyPI** (agent will provide exact local tag/push/release steps once tests and CI pass).
 
@@ -139,6 +139,7 @@ Goal: Achieve Gold/Platinum quality discipline, green CI, live validation, and p
 
 ## Phase 6: Future Daikin Local API Expansion (Backlog)
 
+- [ ] Collect community-contributed sanitized fixtures for additional equipment types (`P1P2` VRV/skyair, `S21` mini-split, conventional 24V, Amana/Goodman brand variants, `ONETOUCH`/`ONELITE` models) to expand and verify equipment-specific features (e.g., `FAN_ONLY`, `DRY`, `EM_HEAT`, fan speed modes).
 - [ ] Monitor Daikin One Local API releases beyond v1.0 (`api_ver >= 2`).
 - [ ] Add versioned protocol adapters in `aiodaikin-one-local` and corresponding HA entities when Daikin exposes additional features (e.g., schedules/away/hold presets, indoor air quality / AQ sensors, auxiliary/emergency heat, multi-zone support, or local push/SSE).
 - [ ] Evaluate graduating the integration to Home Assistant Core once mature and widely tested.

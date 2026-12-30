@@ -1,0 +1,18 @@
+{
+  "name": "Thermostat",
+  "mode": 1,
+  "availableModes": [0, 1, 2, 3],
+  "state": 5,
+  "fan": 0,
+  "fanState": 0,
+  "tempUnits": 0,
+  "spaceTemp": 20.7,
+  "heatSetpoint": 20.6,
+  "coolSetpoint": 22.8,
+  "coolSetpointMax": 26.7,
+  "coolSetpointMin": 17.3,
+  "heatSetpointMax": 25,
+  "heatSetpointMin": 15.6,
+  "setpointDelta": 1.7,
+  "spaceHum": 42
+}

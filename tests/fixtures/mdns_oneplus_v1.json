@@ -1,0 +1,15 @@
+{
+  "service_type": "_http._tcp.local.",
+  "instance_name": "Thermostat",
+  "hostname": "daikinone-thermostat-005301.local.",
+  "host": "192.0.2.10",
+  "port": 80,
+  "properties": {
+    "model": "ONEPLUS",
+    "brand": "DK",
+    "type": "residential",
+    "mac": "00:00:5e:00:53:01",
+    "api_ver": "1",
+    "firmware": "4.1.6"
+  }
+}
