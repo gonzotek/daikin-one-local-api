@@ -7,7 +7,7 @@
 > 4. **Git & Versioning Policy:** Agents may commit verified changes locally, but **never push to remote**. Releases use CalVer `YYYY.M.N` (year.month.releaseInteger, e.g., `2026.12.1`, `2026.12.2`, `2027.1.1`) via [scripts/release.sh](scripts/release.sh).
 
 **Last Updated:** 2026-12-30  
-**Current Phase:** Phase 2 (Standalone PyPI Client Library `aiodaikin-one-local`) — In Progress (Scaffolded)
+**Current Phase:** Phase 2 (Standalone PyPI Client Library `aiodaikin-one-local`) — Implemented, Ready for Initial Release
 
 ---
 
@@ -62,11 +62,11 @@ Goal: Build a clean, strictly typed, async Python library with zero Home Assista
   3. Add `/Users/cassidy/github/aiodaikin-one-local` to this Antigravity workspace (or open it in a dedicated session) so the agent can edit it directly.
   4. *(Optional, for publishing later)* Set up a PyPI account + Trusted Publisher (GitHub Actions OIDC) for `aiodaikin-one-local` so releases publish without storing long-lived API tokens.
 - [x] Scaffold `aiodaikin-one-local` (`pyproject.toml`, `src/aiodaikin_one_local/`, `tests/`, `ruff`, `mypy`, `pytest`, GitHub Actions CI).
-- [ ] Implement async client accepting an injected `aiohttp.ClientSession` (with optional context-managed session for standalone CLI/script use).
-- [ ] Implement typed data models for `GET /` (device/API info) and `GET /query/info` (thermostat telemetry/state) with safe handling of unknown/future fields.
-- [ ] Implement capability detection keyed on `api_ver`, `model`, `type`, and payload fields (ready for future `api_ver >= 2` adapters).
-- [ ] Implement `POST /control` and `POST /settings` with `application/x-www-form-urlencoded` encoding, input validation, HTTP `200 OK` `{"error":true,"reason":"..."}` error-envelope parsing, and typed exception hierarchy (`DaikinLocalError`, `DaikinAPIError`, `DaikinConnectionError`, `DaikinTimeoutError`, `DaikinInvalidResponseError`).
-- [ ] Write comprehensive unit tests using sanitized fixtures from Phase 1 (`aioresponses` or `pytest-aiohttp`).
+- [x] Implement async client accepting an injected `aiohttp.ClientSession` (with optional context-managed session for standalone CLI/script use).
+- [x] Implement typed data models for `GET /` (device/API info) and `GET /query/info` (thermostat telemetry/state) with safe handling of unknown/future fields.
+- [x] Implement capability detection keyed on `api_ver`, `model`, `type`, and payload fields (ready for future `api_ver >= 2` adapters).
+- [x] Implement `POST /control` and `POST /settings` with `application/x-www-form-urlencoded` encoding, input validation, HTTP `200 OK` `{"error":true,"reason":"..."}` error-envelope parsing, and typed exception hierarchy (`DaikinLocalError`, `DaikinAPIError`, `DaikinConnectionError`, `DaikinTimeoutError`, `DaikinInvalidResponseError`).
+- [x] Write comprehensive unit tests using sanitized fixtures from Phase 1 (`aioresponses` or `pytest-aiohttp`).
 - [ ] **[Human Action] Tag & publish `aiodaikin-one-local` initial `YYYY.M.N` release (e.g., `2026.12.1` or `2027.1.1`) to PyPI** (agent will provide exact local tag/push/release steps once tests and CI pass).
 
 ---
