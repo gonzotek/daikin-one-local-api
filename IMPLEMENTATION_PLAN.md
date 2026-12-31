@@ -7,7 +7,7 @@
 > 4. **Git & Versioning Policy:** Agents may commit verified changes locally, but **never push to remote**. Releases use CalVer `YYYY.M.N` (year.month.releaseInteger, e.g., `2026.12.1`, `2026.12.2`, `2027.1.1`) via [scripts/release.sh](scripts/release.sh).
 
 **Last Updated:** 2026-12-30  
-**Current Phase:** Phase 1 Complete → Ready for Phase 2 (Standalone PyPI Client Library `aiodaikin-one-local`)
+**Current Phase:** Phase 2 (Standalone PyPI Client Library `aiodaikin-one-local`) — In Progress (Scaffolded)
 
 ---
 
@@ -56,12 +56,12 @@ Goal: Confirm the exact v1.0 JSON schemas, field names, enum values, mDNS TXT re
 
 Goal: Build a clean, strictly typed, async Python library with zero Home Assistant dependencies so I/O is cleanly separated from day one.
 
-- [ ] **[Human Action] Create & link the standalone client repository (when ready to start Phase 2):**
+- [x] **[Human Action] Create & link the standalone client repository (when ready to start Phase 2):**
   1. On GitHub, create a new public repository named `aiodaikin-one-local` under `gonzotek` (Apache 2.0 license, or empty repo so we can initialize it cleanly).
   2. Clone it locally alongside this repo (e.g., `/Users/cassidy/github/aiodaikin-one-local`) and verify `git remote -v` points to `git@github.com-gonzotek:gonzotek/aiodaikin-one-local.git`.
   3. Add `/Users/cassidy/github/aiodaikin-one-local` to this Antigravity workspace (or open it in a dedicated session) so the agent can edit it directly.
   4. *(Optional, for publishing later)* Set up a PyPI account + Trusted Publisher (GitHub Actions OIDC) for `aiodaikin-one-local` so releases publish without storing long-lived API tokens.
-- [ ] Scaffold `aiodaikin-one-local` (`pyproject.toml`, `src/aiodaikin_one_local/`, `tests/`, `ruff`, `mypy`, `pytest`, GitHub Actions CI).
+- [x] Scaffold `aiodaikin-one-local` (`pyproject.toml`, `src/aiodaikin_one_local/`, `tests/`, `ruff`, `mypy`, `pytest`, GitHub Actions CI).
 - [ ] Implement async client accepting an injected `aiohttp.ClientSession` (with optional context-managed session for standalone CLI/script use).
 - [ ] Implement typed data models for `GET /` (device/API info) and `GET /query/info` (thermostat telemetry/state) with safe handling of unknown/future fields.
 - [ ] Implement capability detection keyed on `api_ver`, `model`, `type`, and payload fields (ready for future `api_ver >= 2` adapters).
