@@ -67,7 +67,7 @@ Goal: Build a clean, strictly typed, async Python library with zero Home Assista
 - [x] Implement capability detection keyed on `api_ver`, `model`, `type`, and payload fields (ready for future `api_ver >= 2` adapters).
 - [x] Implement `POST /control` and `POST /settings` with `application/x-www-form-urlencoded` encoding, input validation, HTTP `200 OK` `{"error":true,"reason":"..."}` error-envelope parsing, and typed exception hierarchy (`DaikinLocalError`, `DaikinAPIError`, `DaikinConnectionError`, `DaikinTimeoutError`, `DaikinInvalidResponseError`).
 - [x] Write comprehensive unit tests using sanitized fixtures from Phase 1 (`aioresponses` or `pytest-aiohttp`).
-- [ ] **[Human Action] Tag & publish `aiodaikin-one-local` initial `YYYY.M.N` release (e.g., `2026.12.1` or `2027.1.1`) to PyPI** (agent will provide exact local tag/push/release steps once tests and CI pass).
+- [/] **[Human Action] Tag & publish `aiodaikin-one-local` initial `2026.12.1` release to PyPI** (local release script, PyPI Trusted Publisher workflow, `Release 2026.12.1` commit, and annotated tag `2026.12.1` created; awaiting human push + GitHub Release).
 
 ---
 
