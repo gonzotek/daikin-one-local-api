@@ -9,8 +9,9 @@ dependencies = [
     "aiodaikin-one-local==2026.12.1",
 ]
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = [
+    "aiodaikin-one-local==2026.12.1",
     "mypy>=1.11",
     "pytest>=8.0",
     "pytest-homeassistant>=2026.11.0",
