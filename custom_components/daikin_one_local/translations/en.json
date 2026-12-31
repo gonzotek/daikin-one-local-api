@@ -1,0 +1,49 @@
+{
+  "config": {
+    "flow_title": "{name} ({host})",
+    "step": {
+      "user": {
+        "title": "Connect to Daikin One thermostat",
+        "description": "Enter the local IP address or hostname of your Daikin One thermostat (optionally with `:port`, e.g. `thermostat.local` or `192.0.2.10:8088`). Ensure Local API is enabled under Settings → Wi-Fi → Local API on the thermostat.",
+        "data": {
+          "host": "Host or IP address (optional :port)"
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "Discovered Daikin One thermostat",
+        "description": "Do you want to add **{name}** (`{model}`) at `{host}`?",
+        "submit": "Add"
+      },
+      "reconfigure": {
+        "title": "Reconfigure Daikin One thermostat",
+        "description": "Update the local IP address or hostname (optionally with `:port`) for this thermostat.",
+        "data": {
+          "host": "Host or IP address (optional :port)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to the thermostat. Verify the address and confirm Local API is enabled.",
+      "invalid_host": "Invalid host or host:port format.",
+      "invalid_response": "The device did not return a valid Daikin One Local API response.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This thermostat is already configured.",
+      "cannot_connect": "Failed to connect to the discovered thermostat.",
+      "invalid_response": "The discovered device did not return a valid Daikin One Local API response.",
+      "reconfigure_successful": "Configuration updated successfully."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Daikin One Local options",
+        "description": "Adjust polling settings for this thermostat.",
+        "data": {
+          "scan_interval": "Polling interval (seconds)"
+        }
+      }
+    }
+  }
+}

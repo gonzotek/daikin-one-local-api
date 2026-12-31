@@ -1,0 +1,36 @@
+{
+  "domain": "daikin_one_local",
+  "name": "Daikin One Local",
+  "categories": ["climate"],
+  "codeowners": ["@gonzotek"],
+  "config_flow": true,
+  "documentation": "https://github.com/gonzotek/daikin-one-local-api",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/gonzotek/daikin-one-local-api/issues",
+  "requirements": ["aiodaikin-one-local==2026.12.1"],
+  "version": "0.0.0-dev",
+  "zeroconf": [
+    {
+      "type": "_http._tcp.local.",
+      "properties": {
+        "api_ver": "*",
+        "brand": "dk"
+      }
+    },
+    {
+      "type": "_http._tcp.local.",
+      "properties": {
+        "api_ver": "*",
+        "model": "oneplus"
+      }
+    },
+    {
+      "type": "_http._tcp.local.",
+      "properties": {
+        "api_ver": "*",
+        "model": "onetouch"
+      }
+    }
+  ]
+}

@@ -7,7 +7,7 @@
 > 4. **Git & Versioning Policy:** Agents may commit verified changes locally, but **never push to remote**. Releases use CalVer `YYYY.M.N` (year.month.releaseInteger, e.g., `2026.12.1`, `2026.12.2`, `2027.1.1`) via [scripts/release.sh](scripts/release.sh).
 
 **Last Updated:** 2026-12-30  
-**Current Phase:** Phase 3 (Home Assistant Custom Integration Core & Discovery) — Ready to Start (Phase 2 Complete: `aiodaikin-one-local==2026.12.1` live on PyPI)
+**Current Phase:** Phase 4 (Entity Platforms — Full Daikin One Local API v1.0 Coverage) — Ready to Start (Phase 3 Complete)
 
 ---
 
@@ -75,18 +75,19 @@ Goal: Build a clean, strictly typed, async Python library with zero Home Assista
 
 Goal: Build the `custom_components/daikin_one_local/` foundation meeting Home Assistant Marketplace and Bronze/Silver/Gold structural requirements.
 
-- [ ] **[Human Action] Approve local Python dev environment setup (when ready to run HA tests locally):**
-  - Agent will specify exact `venv` + `pip install` commands (`pytest-homeassistant-custom-component`, `ruff`, `mypy`) confined to a project-local `.venv/` before running anything.
-- [ ] Create `custom_components/daikin_one_local/` structure, `manifest.json` (with `version`, `issue_tracker`, `categories: ["climate"]`, `zeroconf`, `requirements: ["aiodaikin-one-local==..."]`), and root `hacs.json`.
-- [ ] Add `brand/icon.png` and `brand/logo.png` (respecting trademark/asset guidelines).
-- [ ] Implement `config_flow.py`:
-  - `async_step_zeroconf` + confirmation step (matching Daikin mDNS records and validating via `GET /`).
-  - `async_step_user` for manual IP/hostname entry.
-  - Unique ID assignment & deduplication (one Config Entry per thermostat, `integration_type: "device"`).
-  - `async_step_reconfigure` for updating host/IP if a thermostat's IP changes.
-- [ ] Implement `coordinator.py` (`DataUpdateCoordinator` with configurable/sensible polling interval, `UpdateFailed` handling, and availability tracking) and `entity.py` (shared `CoordinatorEntity` base + `DeviceInfo`).
-- [ ] Implement `diagnostics.py` with `TO_REDACT` stripping host/IP, MAC, serial, and unique identifiers.
-- [ ] Add `strings.json` and `translations/en.json` for config flow, errors, and entity names.
+- [x] **[Human Action] Approve local Python dev environment setup (when ready to run HA tests locally):**
+  - Approved and created project-local `.venv/` (Python 3.14) with `pytest-homeassistant` (official replacement for deprecated `pytest-homeassistant-custom-component`), `ruff`, `mypy`, and `aiodaikin-one-local==2026.12.1`.
+- [x] Create `custom_components/daikin_one_local/` structure, `manifest.json` (with `version`, `issue_tracker`, `categories: ["climate"]`, `zeroconf`, `requirements: ["aiodaikin-one-local==2026.12.1"]`), and root `hacs.json`.
+- [x] Add `brand/icon.png` and `brand/logo.png` (original, trademark-safe rectangular wall-thermostat artwork; documented in [docs/brand-assets.md](docs/brand-assets.md)).
+- [x] Implement `config_flow.py`:
+  - `async_step_zeroconf` + confirmation step (matching Daikin mDNS records and validating via `GET /` + `GET /query/info`).
+  - `async_step_user` for manual `host` or `host:port` entry (IPv4, hostname, `.local`, and IPv6).
+  - Unique ID assignment & deduplication (one Config Entry per thermostat, `integration_type: "device"`, DHCP IP auto-update on MAC match).
+  - `async_step_reconfigure` for updating host/port if a thermostat's address changes.
+  - Post-setup `OptionsFlowWithReload` for configurable polling interval (`scan_interval`, default `30s`, range `10–300s`).
+- [x] Implement `coordinator.py` (`DataUpdateCoordinator` with `30s` default polling interval, `_async_setup` static metadata fetch, `UpdateFailed` handling, and availability tracking) and `entity.py` (shared `CoordinatorEntity` base + `DeviceInfo`).
+- [x] Implement `diagnostics.py` with `TO_REDACT` stripping host/IP, MAC, serial, and unique identifiers.
+- [x] Add `strings.json` and `translations/en.json` for config flow, options flow, errors, and abort messages.
 
 ---
 
@@ -112,7 +113,7 @@ Goal: Expose all supported v1.0 capabilities cleanly across Home Assistant platf
 
 Goal: Achieve Gold/Platinum quality discipline, green CI, live validation, and publication to the Home Assistant Marketplace.
 
-- [ ] Write full `pytest-homeassistant-custom-component` test suite:
+- [ ] Write full `pytest-homeassistant` test suite:
   - Config flow (user, zeroconf, already_configured, cannot_connect, invalid_response, reconfigure).
   - Coordinator polling, transient errors, recovery, and entity availability.
   - `climate`, `sensor`, `number`, and `select` entity state & service calls.
