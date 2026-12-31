@@ -12,7 +12,7 @@ All AI agents and human contributors must read and follow these rules in every s
 - **Display Name:** `Daikin One Local`
 - **Distribution Target:** Home Assistant Marketplace (formerly HACS), structured for future Home Assistant Core eligibility.
 - **Protocol:** [Daikin One Local API](https://daikincomfort.com/dakin-one-local-api) (unauthenticated HTTP over LAN, mDNS `_http._tcp.local.`, JSON responses, `application/x-www-form-urlencoded` POST payloads, temperatures in °C).
-- **Standalone API Client:** From day one, protocol I/O lives in a separate async PyPI library (planned name: `aiodaikin-one-local`), pinned in `manifest.json` under `requirements`. The integration injects Home Assistant's shared `aiohttp` session (`async_get_clientsession`).
+- **Standalone API Client:** From day one, protocol I/O lives in a separate async PyPI library (`aiodaikin-one-local`), pinned in `manifest.json` under `requirements`. The integration injects Home Assistant's shared `aiohttp` session (`async_get_clientsession`).
 - **Device Topology:** `integration_type: "device"` — **one Config Entry per thermostat**. Each thermostat is discovered independently via mDNS (`zeroconf`) or added manually by IP/hostname, with independent polling and availability tracking.
 - **Entity Scope (v1.0):** Full coverage of Daikin One Local API v1.0:
   - `climate` — HVAC modes, heat/cool setpoints (with deadband/delta handling), indoor temperature/humidity, and fan mode where supported by equipment (`P1P2`/`S21`).
@@ -83,7 +83,7 @@ daikin-one-local-api/
 ```
 
 ### Manifest & Release Requirements
-- `manifest.json` must include: `domain`, `name`, `codeowners`, `config_flow`, `documentation`, `integration_type`, `iot_class` (`local_polling`), `issue_tracker`, `categories` (e.g., `["climate"]`), `zeroconf`, `requirements`, and `version`.
+- `manifest.json` must include: `domain`, `name`, `codeowners`, `config_flow`, `documentation`, `integration_type`, `iot_class` (`local_polling`), `issue_tracker`, `categories` (e.g., `["climate.thermostats_heating", "climate.heat_pumps_air_conditioning"]`), `zeroconf`, `requirements`, and `version`.
 - **Versioning Scheme (CalVer `YYYY.M.N`):** Use year-month-releaseInteger versioning with no leading zero on the month or release number (e.g., `2026.12.1`, `2026.12.2`, `2027.1.1`). During active development before a release, keep a dev marker (e.g., `0.0.0-dev`) or the prior release version until cutting a release.
 - **Release Workflow:** Use [scripts/release.sh](scripts/release.sh) to transition from development builds to a proper release. The script computes (or validates) the next `YYYY.M.N` version, updates `manifest.json`, commits locally, creates an annotated git tag matching `manifest.json` `version` (required by Home Assistant Marketplace), and prints the exact `git push` / GitHub Release commands for the human to run.
 - Root `hacs.json` provides Marketplace catalog metadata (`name`, minimum `homeassistant` version).
@@ -93,7 +93,7 @@ daikin-one-local-api/
 - **Async & Session Reuse:** All I/O is async; reuse HA's `aiohttp.ClientSession` via `async_get_clientsession(hass)`.
 - **Coordinator:** Centralize polling and error handling in a `DataUpdateCoordinator` subclass.
 - **Typing & Linting:** Strict `mypy` type checking and `ruff` linting/formatting.
-- **Testing:** `pytest-homeassistant-custom-component` with mocked HTTP responses using sanitized fixtures; cover config flow (mDNS + manual + duplicate + error + reconfigure), coordinator updates/failures, all entity platforms, and diagnostics redaction.
+- **Testing:** `pytest-homeassistant` with mocked HTTP responses using sanitized fixtures; cover config flow (mDNS + manual + duplicate + error + reconfigure), coordinator updates/failures, all entity platforms, and diagnostics redaction.
 - **CI (GitHub Actions):** Run `pytest`, `ruff`, `mypy`, `hassfest`, and HACS/Marketplace validation on PRs and pushes.
 
 ---

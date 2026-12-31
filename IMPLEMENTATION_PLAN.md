@@ -6,8 +6,8 @@
 > 3. **Explicit Human Steps:** Any step requiring the human to act (pushing commits/tags to remote, creating/linking repos, enabling thermostat settings, capturing live LAN output, installing tools, managing PyPI/GitHub releases) **must** be marked `[Human Action]` and accompanied by clear, complete, step-by-step instructions explaining what to do, how to do it, and what to report back.
 > 4. **Git & Versioning Policy:** Agents may commit verified changes locally, but **never push to remote**. Releases use CalVer `YYYY.M.N` (year.month.releaseInteger, e.g., `2026.12.1`, `2026.12.2`, `2027.1.1`) via [scripts/release.sh](scripts/release.sh).
 
-**Last Updated:** 2026-12-30  
-**Current Phase:** Phase 5 (Testing, CI, Quality Scale & Marketplace Release) — Ready to Start (Phase 4 Complete)
+**Last Updated:** 2026-12-31  
+**Current Phase:** Phase 5 (Testing, CI, Quality Scale & Marketplace Release) — Automated Work Complete; Ready for Human Live Testing & Release
 
 ---
 
@@ -113,15 +113,16 @@ Goal: Expose all supported v1.0 capabilities cleanly across Home Assistant platf
 
 Goal: Achieve Gold/Platinum quality discipline, green CI, live validation, and publication to the Home Assistant Marketplace.
 
-- [ ] Write full `pytest-homeassistant` test suite:
-  - Config flow (user, zeroconf, already_configured, cannot_connect, invalid_response, reconfigure).
+- [x] Write full `pytest-homeassistant` test suite:
+  - Config flow (user, zeroconf, already_configured, cannot_connect, invalid_response, reconfigure, options).
   - Coordinator polling, transient errors, recovery, and entity availability.
   - `climate`, `sensor`, `number`, and `select` entity state & service calls.
-  - Diagnostics output and PII redaction verification.
-- [ ] Add GitHub Actions workflows:
-  - `pytest` + `ruff` + `mypy` (strict).
-  - `hassfest` validation.
-  - HACS / Marketplace action validation.
+  - Diagnostics output and PII redaction verification, plus `strings.json` ↔ `translations/en.json` sync check.
+- [x] Add GitHub Actions workflows:
+  - `pytest` + `ruff` + `mypy` (strict) on Python 3.14 (`.github/workflows/ci.yml`).
+  - `hassfest` validation (`.github/workflows/hassfest.yml`).
+  - HACS / Marketplace validation with zero ignores (`.github/workflows/hacs.yml`).
+- [x] Update `hacs.json` (remove deprecated `render_readme`), `manifest.json` (`categories`), `pyproject.toml` (Python 3.14), `README.md` (Marketplace-ready with exclusion tags), and `AGENTS.md`.
 - [ ] **[Human Action] Test manually on a live Home Assistant instance:**
   1. Copy `custom_components/daikin_one_local/` into your Home Assistant `<config>/custom_components/` directory and restart Home Assistant.
   2. Verify mDNS auto-discovery appears in **Settings → Devices & Services**, complete setup, and test reading state + changing mode/setpoints/settings.

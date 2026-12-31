@@ -1,41 +1,80 @@
-# Daikin One Local API for Home Assistant
+# Daikin One Local for Home Assistant
 
-A local-first Home Assistant Custom Integration (`daikin_one_local`) for Daikin One and compatible Amana smart thermostats using the official [Daikin One Local API](https://daikincomfort.com/dakin-one-local-api).
+A local-first Home Assistant custom integration (`daikin_one_local`) for **Daikin One+**, **Daikin One Touch**, and compatible **Amana** smart thermostats using the official [Daikin One Local API](https://daikincomfort.com/dakin-one-local-api).
 
-> **Status:** Early development (Phase 0 — architecture & documentation). No installable release is published yet. Track progress in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
+Communicates directly with your thermostats over your local area network (LAN)—no Daikin cloud account, API key, or internet access required.
 
-## Overview
+<!-- ha-marketplace:exclude-start -->
+## Installation
 
-This integration communicates directly with your thermostats over your local area network (LAN)—no Daikin cloud account, API key, or internet access is required.
+### Home Assistant Marketplace (Recommended)
 
-### Planned Capabilities
-- **Automatic & Manual Discovery:** Discovers thermostats automatically via mDNS (`_http._tcp.local.`) or allows manual setup by IP address/hostname. Each thermostat is registered as its own device/config entry.
-- **Full Local API v1.0 Support:**
-  - **Climate (`climate`):** Indoor temperature and humidity, HVAC modes, heating/cooling setpoints, and fan modes where supported by the connected HVAC equipment.
-  - **Telemetry & Diagnostics (`sensor`):** Read-only telemetry sensors and diagnostic metadata (API version, firmware).
-  - **Thermostat Settings (`number` / `select`):** Writable device settings exposed by the `/settings` endpoint (such as setpoint delta and display units).
-- **Built for Future API Expansion:** Features and entity platforms are gated on API version (`api_ver`) and capability detection so future Daikin Local API additions can be supported cleanly without breaking existing setups.
-- **Clean Architecture:** Protocol I/O is isolated in a dedicated async Python client library (`aiodaikin-one-local`, planned on PyPI) that reuses Home Assistant's shared `aiohttp` session.
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=gonzotek&repository=daikin-one-local-api&category=integration)
+
+1. Click the badge above (or open **Settings → Marketplace → ⋮ → Custom repositories**, add `https://github.com/gonzotek/daikin-one-local-api` with category **Integration**).
+2. Install **Daikin One Local** and restart Home Assistant.
+
+### Manual Installation
+
+1. Download the latest release archive from [GitHub Releases](https://github.com/gonzotek/daikin-one-local-api/releases).
+2. Copy `custom_components/daikin_one_local/` into your Home Assistant `<config>/custom_components/` directory.
+3. Restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
 
 ## Supported Hardware & Prerequisites
 
 Per the Daikin One Local API v1.0 specification:
 - **Supported:** Daikin One+, Daikin One Touch, and compatible Amana brand smart thermostats.
 - **Not Supported (by Daikin Local API v1.0):** Goodman Smart Thermostats and Daikin One Lite.
+- **Minimum Home Assistant Version:** `2026.11.0`
 
-### Enabling the Local API on Your Thermostat
-The Local API is disabled by default. On each thermostat touchscreen, enable it via:
+### Enable the Local API on Each Thermostat
+
+The Local API is disabled by default. On each thermostat touchscreen, navigate to:
 
 `Settings` → `Wi-Fi` → `Local API` → `ON`
 
-## Installation (Upcoming)
+Ensure your thermostat is on the same LAN/VLAN as Home Assistant (or that an mDNS reflector is configured for automatic discovery).
 
-Once released, this integration will be distributed via the **Home Assistant Marketplace** (following current [Home Assistant custom integration guidelines](https://contributors.home-assistant.io/core/integrations/create/)).
+## Configuration
+
+Each thermostat is configured as its own device entry:
+
+- **Automatic Discovery (mDNS):** Enabled thermostats are discovered automatically via `_http._tcp.local.` and appear under **Settings → Devices & Services**. If a thermostat's IP changes via DHCP, its MAC-based unique ID updates the stored address automatically.
+- **Manual Setup:** Go to **Settings → Devices & Services → Add Integration → Daikin One Local** and enter the thermostat's local IP address or hostname (with optional `:port`, e.g., `192.0.2.10`, `thermostat.local`, or `192.0.2.10:8088`).
+- **Reconfigure:** Use **⋮ → Reconfigure** on an existing thermostat entry to update its host or port without removing entities.
+- **Options:** Use **Configure** on an existing entry to adjust the local polling interval (`10–300` seconds; default `30` seconds).
+
+## Entities & Features
+
+Features are gated dynamically based on the thermostat's reported `availableModes` and Local API capabilities:
+
+| Platform | Entity | Category | Notes |
+| --- | --- | --- | --- |
+| `climate` | Thermostat | Primary | Indoor temperature & humidity, HVAC modes (`Off`, `Heat`, `Cool`, `Heat/Cool`, plus `Fan Only` / `Dry` when supported by equipment), active HVAC action, mode-aware setpoint bounds & Auto deadband, and fan modes (`Auto`, `On`, `Schedule`). |
+| `sensor` | Indoor temperature | Primary | Native °C converted automatically to your Home Assistant unit system. |
+| `sensor` | Indoor humidity | Primary | Relative humidity (`%`), created when supported by the thermostat. |
+| `sensor` | Equipment state | Primary | Active equipment state (`cooling`, `overcooling`, `heating`, `fan`, `idle`, `waiting_to_cool`, `waiting_to_heat`, `aux_fan`). |
+| `sensor` | Local API version | Diagnostic | Disabled by default; firmware version is shown on the Device Info card. |
+| `number` | Setpoint deadband | Config | Minimum heat/cool separation in Auto mode (`POST /settings`). |
+| `select` | Display temperature unit | Config | Thermostat touchscreen display unit (`Fahrenheit` / `Celsius`, `POST /settings`). |
+
+## Privacy & Diagnostics
+
+- **100% Local Polling:** All requests stay on your LAN via the standalone [`aiodaikin-one-local`](https://pypi.org/project/aiodaikin-one-local/) Python library using Home Assistant's shared `aiohttp` session.
+- **Redacted Diagnostics:** Exporting diagnostics (**⋮ → Download diagnostics**) automatically redacts hostnames/IPs, MAC addresses, and unique identifiers.
+
+## Troubleshooting
+
+- **Thermostat not discovered automatically:** Verify **Settings → Wi-Fi → Local API** is **ON** and that Home Assistant and the thermostat share the same broadcast domain (or use Manual Setup with the thermostat's IP address).
+- **Cannot connect / timeout:** Confirm no firewall or VLAN rule blocks TCP port `80` between Home Assistant and the thermostat.
+- **Bugs & Feature Requests:** Open an issue on the [issue tracker](https://github.com/gonzotek/daikin-one-local-api/issues) and attach redacted diagnostics if relevant.
 
 ## Development & Contributing
 
-- Project architecture, quality standards, and safety/security guardrails are documented in [AGENTS.md](AGENTS.md).
-- Current milestones, open tasks, and explicit setup steps live in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
+- Architecture, quality standards, and guardrails: [AGENTS.md](AGENTS.md)
+- Verified Daikin One Local API v1.0 protocol notes: [docs/protocol-v1.md](docs/protocol-v1.md)
+- Roadmap & release checklist: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)
 
 ## License
 

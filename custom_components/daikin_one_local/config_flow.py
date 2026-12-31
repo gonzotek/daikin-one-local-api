@@ -147,7 +147,7 @@ class DaikinOneLocalConfigFlow(ConfigFlow, domain=DOMAIN):
                     errors["base"] = "invalid_host"
                 except DaikinConnectionError:
                     errors["base"] = "cannot_connect"
-                except (DaikinInvalidResponseError, DaikinAPIError):
+                except DaikinInvalidResponseError, DaikinAPIError:
                     errors["base"] = "invalid_response"
                 except Exception:
                     _LOGGER.exception("Unexpected error validating Daikin One host")
@@ -177,6 +177,8 @@ class DaikinOneLocalConfigFlow(ConfigFlow, domain=DOMAIN):
         """Handle mDNS / Zeroconf discovery of a Daikin One thermostat."""
         host = discovery_info.host
         port = discovery_info.port or DEFAULT_PORT
+        # Local API v1 exposes MAC only in mDNS TXT records, not HTTP responses,
+        # so zeroconf provides the canonical MAC-based unique_id for DHCP tracking.
         raw_mac = discovery_info.properties.get("mac")
         mac = format_mac(raw_mac) if isinstance(raw_mac, str) and raw_mac else None
 
@@ -193,7 +195,7 @@ class DaikinOneLocalConfigFlow(ConfigFlow, domain=DOMAIN):
             device_info, info = await _async_validate_host(self.hass, host, port)
         except DaikinConnectionError:
             return self.async_abort(reason="cannot_connect")
-        except (DaikinInvalidResponseError, DaikinAPIError, DaikinValidationError):
+        except DaikinInvalidResponseError, DaikinAPIError, DaikinValidationError:
             return self.async_abort(reason="invalid_response")
 
         self._discovered_host = host
@@ -267,7 +269,7 @@ class DaikinOneLocalConfigFlow(ConfigFlow, domain=DOMAIN):
                     errors["base"] = "invalid_host"
                 except DaikinConnectionError:
                     errors["base"] = "cannot_connect"
-                except (DaikinInvalidResponseError, DaikinAPIError):
+                except DaikinInvalidResponseError, DaikinAPIError:
                     errors["base"] = "invalid_response"
                 except Exception:
                     _LOGGER.exception("Unexpected error reconfiguring Daikin One host")

@@ -299,6 +299,67 @@ async def test_zeroconf_aborts_on_connection_error(
     assert result["reason"] == "cannot_connect"
 
 
+@pytest.mark.parametrize(
+    "side_effect",
+    [
+        DaikinInvalidResponseError("bad json"),
+        DaikinAPIError("error"),
+    ],
+)
+async def test_zeroconf_aborts_on_invalid_response(
+    hass: HomeAssistant,
+    mock_client: AsyncMock,
+    mdns_payload: dict[str, Any],
+    side_effect: Exception,
+) -> None:
+    """Test zeroconf aborts with invalid_response on malformed API replies."""
+    mock_client.get_device_info.side_effect = side_effect
+    discovery = _make_zeroconf_info(mdns_payload)
+
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN,
+        context={"source": config_entries.SOURCE_ZEROCONF},
+        data=discovery,
+    )
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "invalid_response"
+
+
+async def test_zeroconf_without_mac_property(
+    hass: HomeAssistant,
+    mock_client: AsyncMock,
+    mdns_payload: dict[str, Any],
+) -> None:
+    """Test zeroconf succeeds cleanly when TXT properties omit MAC."""
+    payload_no_mac = {
+        **mdns_payload,
+        "properties": {
+            key: value
+            for key, value in mdns_payload["properties"].items()
+            if key != "mac"
+        },
+    }
+    discovery = _make_zeroconf_info(payload_no_mac)
+
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN,
+        context={"source": config_entries.SOURCE_ZEROCONF},
+        data=discovery,
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "zeroconf_confirm"
+
+    with patch(
+        "custom_components.daikin_one_local.async_setup_entry", return_value=True
+    ):
+        result2 = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+
+    assert result2["type"] is FlowResultType.CREATE_ENTRY
+    assert result2["data"] == {CONF_HOST: TEST_HOST, CONF_PORT: TEST_PORT}
+    assert result2["result"].unique_id is None
+
+
 async def test_reconfigure_flow_success(
     hass: HomeAssistant,
     mock_client: AsyncMock,
@@ -354,6 +415,42 @@ async def test_reconfigure_flow_conflict(
 
     assert result2["type"] is FlowResultType.ABORT
     assert result2["reason"] == "already_configured"
+
+
+@pytest.mark.parametrize(
+    ("host_input", "side_effect", "expected_error"),
+    [
+        ("http://198.51.100.20", None, "invalid_host"),
+        ("198.51.100.20", DaikinConnectionError("refused"), "cannot_connect"),
+        ("198.51.100.20", DaikinInvalidResponseError("bad json"), "invalid_response"),
+        ("198.51.100.20", RuntimeError("boom"), "unknown"),
+    ],
+)
+async def test_reconfigure_flow_errors(
+    hass: HomeAssistant,
+    mock_client: AsyncMock,
+    host_input: str,
+    side_effect: Exception | None,
+    expected_error: str,
+) -> None:
+    """Test reconfigure maps validation and client errors to translated errors."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={CONF_HOST: TEST_HOST, CONF_PORT: DEFAULT_PORT},
+    )
+    entry.add_to_hass(hass)
+
+    if side_effect is not None:
+        mock_client.get_device_info.side_effect = side_effect
+
+    result = await entry.start_reconfigure_flow(hass)
+    result2 = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {CONF_HOST: host_input},
+    )
+
+    assert result2["type"] is FlowResultType.FORM
+    assert result2["errors"] == {"base": expected_error}
 
 
 async def test_options_flow_updates_scan_interval(

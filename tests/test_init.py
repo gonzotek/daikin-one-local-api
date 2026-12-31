@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from unittest.mock import AsyncMock
 
 import pytest
 from aiodaikin_one_local import DaikinConnectionError, DaikinTimeoutError
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import CONF_HOST, CONF_MAC, CONF_PORT
+from homeassistant.const import CONF_HOST, CONF_MAC, CONF_PORT, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo
 from homeassistant.helpers.update_coordinator import UpdateFailed
@@ -128,3 +130,53 @@ async def test_base_entity_device_info_with_and_without_mac(
     assert isinstance(manual_info, DeviceInfo)
     assert manual_info.identifiers == {(DOMAIN, entry_manual.entry_id)}
     assert manual_info.connections == set()
+
+
+async def test_coordinator_recovers_after_transient_error(
+    hass: HomeAssistant,
+    mock_client: AsyncMock,
+    thermostat_info: object,
+) -> None:
+    """Test entities go unavailable on poll failure and recover on next poll."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id=TEST_MAC,
+        data={CONF_HOST: TEST_HOST, CONF_PORT: DEFAULT_PORT, CONF_MAC: TEST_MAC},
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    state = hass.states.get("climate.thermostat")
+    assert state is not None
+    assert state.state == "heat"
+
+    coordinator = entry.runtime_data
+    mock_client.get_info.side_effect = DaikinTimeoutError("transient timeout")
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+
+    state_failed = hass.states.get("climate.thermostat")
+    assert state_failed is not None
+    assert state_failed.state == STATE_UNAVAILABLE
+
+    mock_client.get_info.side_effect = None
+    mock_client.get_info.return_value = thermostat_info
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+
+    state_recovered = hass.states.get("climate.thermostat")
+    assert state_recovered is not None
+    assert state_recovered.state == "heat"
+
+
+def test_strings_and_en_translation_in_sync() -> None:
+    """Verify strings.json and translations/en.json stay identical."""
+    component_dir = (
+        Path(__file__).parent.parent / "custom_components" / "daikin_one_local"
+    )
+    strings = json.loads((component_dir / "strings.json").read_text(encoding="utf-8"))
+    en_translation = json.loads(
+        (component_dir / "translations" / "en.json").read_text(encoding="utf-8")
+    )
+    assert strings == en_translation

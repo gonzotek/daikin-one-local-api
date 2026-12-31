@@ -32,6 +32,7 @@ _DAIKIN_TO_HVAC_MODE: dict[ThermostatMode, HVACMode] = {
     ThermostatMode.HEAT: HVACMode.HEAT,
     ThermostatMode.COOL: HVACMode.COOL,
     ThermostatMode.AUTO: HVACMode.HEAT_COOL,
+    # Home Assistant has no native EMERGENCY_HEAT HVACMode; surface it as HEAT on reads.
     ThermostatMode.EMERGENCY_HEAT: HVACMode.HEAT,
     ThermostatMode.FAN_ONLY: HVACMode.FAN_ONLY,
     ThermostatMode.DRY: HVACMode.DRY,
@@ -146,6 +147,7 @@ class DaikinOneLocalClimate(DaikinOneLocalEntity, ClimateEntity):
             state is EquipmentState.IDLE
             and self.coordinator.data.mode is ThermostatMode.OFF
         ):
+            # Local API v1 reports EquipmentState.IDLE even when mode is OFF.
             return HVACAction.OFF
         return _EQUIPMENT_STATE_TO_ACTION.get(state)
 

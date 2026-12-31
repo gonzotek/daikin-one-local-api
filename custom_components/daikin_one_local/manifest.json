@@ -1,7 +1,10 @@
 {
   "domain": "daikin_one_local",
   "name": "Daikin One Local",
-  "categories": ["climate"],
+  "categories": [
+    "climate.thermostats_heating",
+    "climate.heat_pumps_air_conditioning"
+  ],
   "codeowners": ["@gonzotek"],
   "config_flow": true,
   "documentation": "https://github.com/gonzotek/daikin-one-local-api",

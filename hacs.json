@@ -1,5 +1,4 @@
 {
   "name": "Daikin One Local",
-  "homeassistant": "2026.11.0",
-  "render_readme": true
+  "homeassistant": "2026.11.0"
 }
