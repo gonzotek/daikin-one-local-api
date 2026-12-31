@@ -45,5 +45,70 @@
         }
       }
     }
+  },
+  "entity": {
+    "climate": {
+      "thermostat": {
+        "state_attributes": {
+          "fan_mode": {
+            "state": {
+              "schedule": "Schedule"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "setpoint_delta": {
+        "name": "Setpoint deadband"
+      }
+    },
+    "select": {
+      "temp_units": {
+        "name": "Display temperature unit",
+        "state": {
+          "celsius": "Celsius (°C)",
+          "fahrenheit": "Fahrenheit (°F)"
+        }
+      }
+    },
+    "sensor": {
+      "api_version": {
+        "name": "Local API version"
+      },
+      "equipment_state": {
+        "name": "Equipment state",
+        "state": {
+          "aux_fan": "Auxiliary fan",
+          "cooling": "Cooling",
+          "fan": "Fan running",
+          "heating": "Heating",
+          "idle": "Idle",
+          "overcooling": "Overcooling (dehumidifying)",
+          "waiting_to_cool": "Waiting to cool",
+          "waiting_to_heat": "Waiting to heat"
+        }
+      },
+      "humidity": {
+        "name": "Indoor humidity"
+      },
+      "temperature": {
+        "name": "Indoor temperature"
+      }
+    }
+  },
+  "exceptions": {
+    "api_error": {
+      "message": "Thermostat rejected the command: {reason}"
+    },
+    "communication_error": {
+      "message": "Failed to communicate with thermostat: {error}"
+    },
+    "invalid_parameter": {
+      "message": "Invalid thermostat parameter: {error}"
+    },
+    "unsupported_mode_for_temperature": {
+      "message": "Cannot set target temperature while HVAC mode is {mode}"
+    }
   }
 }

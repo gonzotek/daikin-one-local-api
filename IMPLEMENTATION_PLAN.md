@@ -7,7 +7,7 @@
 > 4. **Git & Versioning Policy:** Agents may commit verified changes locally, but **never push to remote**. Releases use CalVer `YYYY.M.N` (year.month.releaseInteger, e.g., `2026.12.1`, `2026.12.2`, `2027.1.1`) via [scripts/release.sh](scripts/release.sh).
 
 **Last Updated:** 2026-12-30  
-**Current Phase:** Phase 4 (Entity Platforms — Full Daikin One Local API v1.0 Coverage) — Ready to Start (Phase 3 Complete)
+**Current Phase:** Phase 5 (Testing, CI, Quality Scale & Marketplace Release) — Ready to Start (Phase 4 Complete)
 
 ---
 
@@ -95,17 +95,17 @@ Goal: Build the `custom_components/daikin_one_local/` foundation meeting Home As
 
 Goal: Expose all supported v1.0 capabilities cleanly across Home Assistant platforms, gated by device capability detection.
 
-- [ ] **`climate.py`**:
-  - Map Daikin HVAC modes to HA `HVACMode` (`OFF`, `HEAT`, `COOL`, `HEAT_COOL`, plus `FAN_ONLY`/`DRY` only when device reports support).
-  - Map current temperature, indoor humidity, target temperature / target high & low setpoints (Celsius native unit, respecting thermostat deadband/delta).
-  - Map `HVACAction` if exposed by `/query/info`.
-  - Support fan modes where reported by equipment (`P1P2`/`S21`).
-  - Translate API errors into `HomeAssistantError` with translated messages; trigger coordinator refresh after writes.
-- [ ] **`sensor.py`**:
-  - Expose read-only telemetry sensors (`SensorDeviceClass.TEMPERATURE`, `SensorDeviceClass.HUMIDITY`, plus any outdoor/equipment telemetry present in `/query/info`).
-  - Expose diagnostic sensors (`EntityCategory.DIAGNOSTIC`) for API version and firmware version where appropriate.
-- [ ] **`number.py` & `select.py`** (`/settings` endpoint):
-  - Expose writable device settings as `EntityCategory.CONFIG` entities (e.g., `setpointDelta` as `number`, `tempUnits` as `select`), gated on confirmed v1.0 `/settings` support.
+- [x] **`climate.py`**:
+  - Map Daikin HVAC modes to HA `HVACMode` (`OFF`, `HEAT`, `COOL`, `HEAT_COOL`, plus `FAN_ONLY`/`DRY` only when device reports support, and `EMERGENCY_HEAT` read fallback to `HEAT`).
+  - Map current temperature, indoor humidity, target temperature / target high & low setpoints (`UnitOfTemperature.CELSIUS` native unit, automatic HA °F/°C conversion and precision, respecting thermostat deadband/delta and mode-aware min/max bounds).
+  - Map all 8 `EquipmentState` values to `HVACAction` (including `IDLE` + `OFF` → `HVACAction.OFF`).
+  - Support fan modes (`auto`, `on`, `schedule`) gated on `capabilities.supports_fan_control`.
+  - Translate API/validation errors into `HomeAssistantError` / `ServiceValidationError` with translated messages; trigger coordinator refresh after writes.
+- [x] **`sensor.py`**:
+  - Expose read-only telemetry & operational sensors (`temperature`, `humidity` gated on `supports_humidity`, and `equipment_state` enum).
+  - Expose `api_version` diagnostic sensor (`EntityCategory.DIAGNOSTIC`, disabled by default; firmware version exposed via `DeviceInfo.sw_version`).
+- [x] **`number.py` & `select.py`** (`/settings` endpoint):
+  - Expose writable device settings as `EntityCategory.CONFIG` entities (`setpoint_delta` as `NumberDeviceClass.TEMPERATURE_DELTA` `number`, `temp_units` as `select`), gated on `capabilities.supports_settings`.
 
 ---
 

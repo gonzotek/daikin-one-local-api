@@ -2,7 +2,16 @@
 
 from __future__ import annotations
 
+from collections.abc import Coroutine
+from typing import Any
+
+from aiodaikin_one_local import (
+    DaikinAPIError,
+    DaikinLocalError,
+    DaikinValidationError,
+)
 from homeassistant.const import CONF_MAC
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -22,6 +31,7 @@ class DaikinOneLocalEntity(CoordinatorEntity[DaikinOneLocalCoordinator]):
         entry = coordinator.config_entry
         device_meta = coordinator.device_info
         identifier = entry.unique_id or entry.entry_id
+        self._device_identifier = identifier
 
         connections: set[tuple[str, str]] = set()
         if mac := entry.data.get(CONF_MAC):
@@ -41,3 +51,28 @@ class DaikinOneLocalEntity(CoordinatorEntity[DaikinOneLocalCoordinator]):
             name=coordinator.data.name,
             sw_version=device_meta.firmware if device_meta is not None else None,
         )
+
+    async def _async_execute_command(self, coro: Coroutine[Any, Any, None]) -> None:
+        """Run a client write call, translate errors, and refresh coordinator state."""
+        try:
+            await coro
+        except DaikinValidationError as err:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="invalid_parameter",
+                translation_placeholders={"error": str(err)},
+            ) from err
+        except DaikinAPIError as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="api_error",
+                translation_placeholders={"reason": err.reason},
+            ) from err
+        except DaikinLocalError as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="communication_error",
+                translation_placeholders={"error": str(err)},
+            ) from err
+
+        await self.coordinator.async_request_refresh()
