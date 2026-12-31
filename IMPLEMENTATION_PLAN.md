@@ -7,7 +7,7 @@
 > 4. **Git & Versioning Policy:** Agents may commit verified changes locally, but **never push to remote**. Releases use CalVer `YYYY.M.N` (year.month.releaseInteger, e.g., `2026.12.1`, `2026.12.2`, `2027.1.1`) via [scripts/release.sh](scripts/release.sh).
 
 **Last Updated:** 2026-12-30  
-**Current Phase:** Phase 2 (Standalone PyPI Client Library `aiodaikin-one-local`) — Implemented, Ready for Initial Release
+**Current Phase:** Phase 3 (Home Assistant Custom Integration Core & Discovery) — Ready to Start (Phase 2 Complete: `aiodaikin-one-local==2026.12.1` live on PyPI)
 
 ---
 
@@ -67,7 +67,7 @@ Goal: Build a clean, strictly typed, async Python library with zero Home Assista
 - [x] Implement capability detection keyed on `api_ver`, `model`, `type`, and payload fields (ready for future `api_ver >= 2` adapters).
 - [x] Implement `POST /control` and `POST /settings` with `application/x-www-form-urlencoded` encoding, input validation, HTTP `200 OK` `{"error":true,"reason":"..."}` error-envelope parsing, and typed exception hierarchy (`DaikinLocalError`, `DaikinAPIError`, `DaikinConnectionError`, `DaikinTimeoutError`, `DaikinInvalidResponseError`).
 - [x] Write comprehensive unit tests using sanitized fixtures from Phase 1 (`aioresponses` or `pytest-aiohttp`).
-- [/] **[Human Action] Tag & publish `aiodaikin-one-local` initial `2026.12.1` release to PyPI** (local release script, PyPI Trusted Publisher workflow, `Release 2026.12.1` commit, and annotated tag `2026.12.1` created; awaiting human push + GitHub Release).
+- [x] **[Human Action] Tag & publish `aiodaikin-one-local` initial `2026.12.1` release to PyPI** — published at `https://pypi.org/project/aiodaikin-one-local/2026.12.1/`.
 
 ---
 
