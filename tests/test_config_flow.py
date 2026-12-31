@@ -18,10 +18,15 @@ from homeassistant import config_entries
 from homeassistant.const import CONF_HOST, CONF_MAC, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.daikin_one_local.config_flow import (
+    _CONF_DEVICE,
+    _MANUAL_OPTION,
+    _DiscoveredThermostat,
+    _is_daikin_mdns_properties,
     format_host_port,
     parse_host_port,
 )
@@ -97,7 +102,7 @@ async def test_user_flow_success(
         DOMAIN, context={"source": config_entries.SOURCE_USER}
     )
     assert result["type"] is FlowResultType.FORM
-    assert result["step_id"] == "user"
+    assert result["step_id"] == "manual"
 
     with patch(
         "custom_components.daikin_one_local.async_setup_entry", return_value=True
@@ -110,6 +115,125 @@ async def test_user_flow_success(
     assert result2["type"] is FlowResultType.CREATE_ENTRY
     assert result2["title"] == "Thermostat"
     assert result2["data"] == {CONF_HOST: TEST_HOST, CONF_PORT: 8088}
+
+
+async def test_user_flow_active_discovery_select(
+    hass: HomeAssistant,
+    mock_client: AsyncMock,
+) -> None:
+    """Test user flow shows picker when active mDNS scan finds a thermostat."""
+    discovered = _DiscoveredThermostat(
+        host=TEST_HOST,
+        port=TEST_PORT,
+        mac=TEST_MAC,
+        name="Thermostat",
+        model="ONEPLUS",
+    )
+    with patch(
+        "custom_components.daikin_one_local.config_flow._async_discover_thermostats",
+        return_value=[discovered],
+    ):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
+        )
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "user"
+
+    with patch(
+        "custom_components.daikin_one_local.async_setup_entry", return_value=True
+    ):
+        result2 = await hass.config_entries.flow.async_configure(
+            result["flow_id"],
+            {_CONF_DEVICE: TEST_MAC},
+        )
+
+    assert result2["type"] is FlowResultType.CREATE_ENTRY
+    assert result2["title"] == "Thermostat"
+    assert result2["data"] == {
+        CONF_HOST: TEST_HOST,
+        CONF_PORT: TEST_PORT,
+        CONF_MAC: TEST_MAC,
+    }
+    assert result2["result"].unique_id == TEST_MAC
+
+
+async def test_user_flow_active_discovery_manual_choice(
+    hass: HomeAssistant,
+    mock_client: AsyncMock,
+) -> None:
+    """Test selecting manual setup from the discovery picker opens manual form."""
+    discovered = _DiscoveredThermostat(
+        host=TEST_HOST,
+        port=TEST_PORT,
+        mac=TEST_MAC,
+        name="Thermostat",
+        model="ONEPLUS",
+    )
+    with patch(
+        "custom_components.daikin_one_local.config_flow._async_discover_thermostats",
+        return_value=[discovered],
+    ):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
+        )
+
+    assert result["step_id"] == "user"
+    result2 = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {_CONF_DEVICE: _MANUAL_OPTION},
+    )
+    assert result2["type"] is FlowResultType.FORM
+    assert result2["step_id"] == "manual"
+
+
+async def test_user_flow_active_discovery_filters_configured(
+    hass: HomeAssistant,
+    mock_client: AsyncMock,
+) -> None:
+    """Test already-configured thermostats are omitted and fall back to manual."""
+    existing = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id=TEST_MAC,
+        data={CONF_HOST: TEST_HOST, CONF_PORT: TEST_PORT, CONF_MAC: TEST_MAC},
+    )
+    existing.add_to_hass(hass)
+
+    discovered = _DiscoveredThermostat(
+        host=TEST_HOST,
+        port=TEST_PORT,
+        mac=TEST_MAC,
+        name="Thermostat",
+        model="ONEPLUS",
+    )
+    with patch(
+        "custom_components.daikin_one_local.config_flow._async_discover_thermostats",
+        return_value=[discovered],
+    ):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
+        )
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "manual"
+
+
+@pytest.mark.parametrize(
+    ("props", "expected"),
+    [
+        ({"api_ver": "1", "brand": "DK", "model": "ONEPLUS"}, True),
+        ({"API_VER": "1", "Brand": "dk"}, True),
+        ({"api_ver": "1", "model": "ONETOUCH"}, True),
+        ({"brand": "DK", "model": "ONEPLUS"}, False),
+        ({"api_ver": "1", "brand": "OTHER", "model": "OTHER"}, False),
+    ],
+)
+def test_is_daikin_mdns_properties(
+    props: dict[str, str | None],
+    expected: bool,
+) -> None:
+    """Verify mDNS TXT property matcher handles case variations cleanly."""
+    assert _is_daikin_mdns_properties(props) is expected
 
 
 @pytest.mark.parametrize(
@@ -215,7 +339,7 @@ async def test_zeroconf_flow_success(
         data=discovery,
     )
     assert result["type"] is FlowResultType.FORM
-    assert result["step_id"] == "zeroconf_confirm"
+    assert result["step_id"] == "discovery_confirm"
 
     with patch(
         "custom_components.daikin_one_local.async_setup_entry", return_value=True
@@ -348,7 +472,7 @@ async def test_zeroconf_without_mac_property(
         data=discovery,
     )
     assert result["type"] is FlowResultType.FORM
-    assert result["step_id"] == "zeroconf_confirm"
+    assert result["step_id"] == "discovery_confirm"
 
     with patch(
         "custom_components.daikin_one_local.async_setup_entry", return_value=True
@@ -358,6 +482,104 @@ async def test_zeroconf_without_mac_property(
     assert result2["type"] is FlowResultType.CREATE_ENTRY
     assert result2["data"] == {CONF_HOST: TEST_HOST, CONF_PORT: TEST_PORT}
     assert result2["result"].unique_id is None
+
+
+def _make_dhcp_info(
+    *,
+    ip: str = TEST_HOST,
+    hostname: str = "daikinone-thermostat-005301",
+    macaddress: str = "00005e005301",
+) -> DhcpServiceInfo:
+    return DhcpServiceInfo(ip=ip, hostname=hostname, macaddress=macaddress)
+
+
+async def test_dhcp_flow_success(
+    hass: HomeAssistant,
+    mock_client: AsyncMock,
+) -> None:
+    """Test DHCP discovery confirms and creates entry with normalized MAC unique_id."""
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN,
+        context={"source": config_entries.SOURCE_DHCP},
+        data=_make_dhcp_info(),
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "discovery_confirm"
+
+    with patch(
+        "custom_components.daikin_one_local.async_setup_entry", return_value=True
+    ):
+        result2 = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+
+    assert result2["type"] is FlowResultType.CREATE_ENTRY
+    assert result2["title"] == "Thermostat"
+    assert result2["data"] == {
+        CONF_HOST: TEST_HOST,
+        CONF_PORT: DEFAULT_PORT,
+        CONF_MAC: TEST_MAC,
+    }
+    assert result2["result"].unique_id == TEST_MAC
+
+
+async def test_dhcp_updates_ip_on_existing_unique_id(
+    hass: HomeAssistant,
+    mock_client: AsyncMock,
+) -> None:
+    """Test DHCP updates host when an existing thermostat receives a new IP."""
+    existing = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id=TEST_MAC,
+        data={CONF_HOST: "192.0.2.99", CONF_PORT: DEFAULT_PORT, CONF_MAC: TEST_MAC},
+    )
+    existing.add_to_hass(hass)
+
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN,
+        context={"source": config_entries.SOURCE_DHCP},
+        data=_make_dhcp_info(ip="192.0.2.25"),
+    )
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+    assert existing.data[CONF_HOST] == "192.0.2.25"
+
+
+async def test_dhcp_aborts_if_manual_host_exists(
+    hass: HomeAssistant,
+    mock_client: AsyncMock,
+) -> None:
+    """Test DHCP aborts when a manual entry already exists for the same host."""
+    existing = MockConfigEntry(
+        domain=DOMAIN,
+        data={CONF_HOST: TEST_HOST, CONF_PORT: DEFAULT_PORT},
+    )
+    existing.add_to_hass(hass)
+
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN,
+        context={"source": config_entries.SOURCE_DHCP},
+        data=_make_dhcp_info(),
+    )
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+
+
+async def test_dhcp_aborts_when_local_api_disabled(
+    hass: HomeAssistant,
+    mock_client: AsyncMock,
+) -> None:
+    """Test DHCP silently aborts if thermostat Local API is disabled/unreachable."""
+    mock_client.get_device_info.side_effect = DaikinConnectionError("refused")
+
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN,
+        context={"source": config_entries.SOURCE_DHCP},
+        data=_make_dhcp_info(),
+    )
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "cannot_connect"
 
 
 async def test_reconfigure_flow_success(

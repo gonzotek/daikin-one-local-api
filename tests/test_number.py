@@ -28,6 +28,7 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import entity_registry as er
+from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.daikin_one_local.const import DEFAULT_PORT, DOMAIN
@@ -102,6 +103,33 @@ async def test_number_setpoint_delta_fahrenheit_delta_conversion(
     delta = mock_client.set_settings.call_args.kwargs["setpoint_delta"]
     # 3.0 °F delta == 1.6667 °C delta
     assert delta == pytest.approx(1.6667, abs=1e-3)
+
+
+async def test_number_setpoint_delta_us_customary_auto_fahrenheit(
+    hass: HomeAssistant,
+    mock_client: AsyncMock,
+) -> None:
+    """Test setpoint_delta defaults to °F on US Customary HA instances."""
+    hass.config.units = US_CUSTOMARY_SYSTEM
+    await _setup_entry(hass)
+
+    state = hass.states.get(ENTITY_ID)
+    assert state is not None
+    assert state.attributes[ATTR_UNIT_OF_MEASUREMENT] == UnitOfTemperature.FAHRENHEIT
+    assert state.attributes["min"] == 1.0
+    assert state.attributes["max"] == 18.0
+    assert state.attributes["step"] == 0.1
+    # 1.7 °C delta * 1.8 = 3.06 °F -> 3.1 °F
+    assert state.state == "3.1"
+
+    await hass.services.async_call(
+        NUMBER_DOMAIN,
+        SERVICE_SET_VALUE,
+        {ATTR_ENTITY_ID: ENTITY_ID, ATTR_VALUE: 3.0},
+        blocking=True,
+    )
+    # 3.0 °F / 1.8 = 1.6667 °C -> 1.7 °C
+    mock_client.set_settings.assert_awaited_once_with(setpoint_delta=1.7)
 
 
 @pytest.mark.parametrize(

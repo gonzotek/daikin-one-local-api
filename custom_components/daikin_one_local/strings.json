@@ -3,13 +3,20 @@
     "flow_title": "{name} ({host})",
     "step": {
       "user": {
+        "title": "Select Daikin One thermostat",
+        "description": "Select a discovered thermostat on your network, or choose manual setup to enter an IP address or hostname.",
+        "data": {
+          "device": "Thermostat"
+        }
+      },
+      "manual": {
         "title": "Connect to Daikin One thermostat",
         "description": "Enter the local IP address or hostname of your Daikin One thermostat (optionally with `:port`, e.g. `thermostat.local` or `192.0.2.10:8088`). Ensure Local API is enabled under Settings → Wi-Fi → Local API on the thermostat.",
         "data": {
           "host": "Host or IP address (optional :port)"
         }
       },
-      "zeroconf_confirm": {
+      "discovery_confirm": {
         "title": "Discovered Daikin One thermostat",
         "description": "Do you want to add **{name}** (`{model}`) at `{host}`?",
         "submit": "Add"

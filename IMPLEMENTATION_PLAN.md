@@ -122,7 +122,8 @@ Goal: Achieve Gold/Platinum quality discipline, green CI, live validation, and p
   - `pytest` + `ruff` + `mypy` (strict) on Python 3.14 (`.github/workflows/ci.yml`).
   - `hassfest` validation (`.github/workflows/hassfest.yml`).
   - HACS / Marketplace validation with zero ignores (`.github/workflows/hacs.yml`).
-- [x] Update `hacs.json` (remove deprecated `render_readme`), `manifest.json` (`categories`), `pyproject.toml` (Python 3.14), `README.md` (Marketplace-ready with exclusion tags), and `AGENTS.md`.
+- [x] Update `hacs.json` (remove deprecated `render_readme`), `manifest.json` (`categories`, `dhcp`, `after_dependencies`), `pyproject.toml` (Python 3.14 + PEP 735 `[dependency-groups]`), `LICENSE` (verbatim Apache-2.0), `README.md` (Marketplace-ready with exclusion tags), and `AGENTS.md`.
+- [x] Add 3-layer discovery (active `QU` mDNS scan in `async_step_user` for 1-click Marketplace install + background `dhcp` and `zeroconf` discovery) and automatic `°F`/`°C` unit matching for the `setpoint_delta` deadband number entity.
 - [ ] **[Human Action] Test manually on a live Home Assistant instance:**
   1. Copy `custom_components/daikin_one_local/` into your Home Assistant `<config>/custom_components/` directory and restart Home Assistant.
   2. Verify mDNS auto-discovery appears in **Settings → Devices & Services**, complete setup, and test reading state + changing mode/setpoints/settings.

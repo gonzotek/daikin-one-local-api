@@ -40,8 +40,8 @@ Ensure your thermostat is on the same LAN/VLAN as Home Assistant (or that an mDN
 
 Each thermostat is configured as its own device entry:
 
-- **Automatic Discovery (mDNS):** Enabled thermostats are discovered automatically via `_http._tcp.local.` and appear under **Settings → Devices & Services**. If a thermostat's IP changes via DHCP, its MAC-based unique ID updates the stored address automatically.
-- **Manual Setup:** Go to **Settings → Devices & Services → Add Integration → Daikin One Local** and enter the thermostat's local IP address or hostname (with optional `:port`, e.g., `192.0.2.10`, `thermostat.local`, or `192.0.2.10:8088`).
+- **Guided Setup (Marketplace Install / Add Integration):** Opening **Daikin One Local** (either automatically right after installing from the Marketplace or via **Settings → Devices & Services → Add Integration**) scans your local network for Daikin One thermostats and lets you pick one from a dropdown—or choose **Enter IP address or hostname manually** (e.g., `192.0.2.10`, `thermostat.local`, or `192.0.2.10:8088`).
+- **Background Auto-Discovery (DHCP & mDNS):** Enabled thermostats are also discovered automatically in the background via DHCP (`daikinone-*`) and mDNS (`_http._tcp.local.`) under **Settings → Devices & Services**. If a thermostat's IP changes via DHCP, its MAC-based unique ID updates the stored address automatically.
 - **Reconfigure:** Use **⋮ → Reconfigure** on an existing thermostat entry to update its host or port without removing entities.
 - **Options:** Use **Configure** on an existing entry to adjust the local polling interval (`10–300` seconds; default `30` seconds).
 
@@ -56,7 +56,7 @@ Features are gated dynamically based on the thermostat's reported `availableMode
 | `sensor` | Indoor humidity | Primary | Relative humidity (`%`), created when supported by the thermostat. |
 | `sensor` | Equipment state | Primary | Active equipment state (`cooling`, `overcooling`, `heating`, `fan`, `idle`, `waiting_to_cool`, `waiting_to_heat`, `aux_fan`). |
 | `sensor` | Local API version | Diagnostic | Disabled by default; firmware version is shown on the Device Info card. |
-| `number` | Setpoint deadband | Config | Minimum heat/cool separation in Auto mode (`POST /settings`). |
+| `number` | Setpoint deadband | Config | Minimum heat/cool separation in Auto mode (`POST /settings`); automatically matches your Home Assistant temperature unit (`°F` or `°C`). |
 | `select` | Display temperature unit | Config | Thermostat touchscreen display unit (`Fahrenheit` / `Celsius`, `POST /settings`). |
 
 ## Privacy & Diagnostics

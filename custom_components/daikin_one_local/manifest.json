@@ -1,12 +1,18 @@
 {
   "domain": "daikin_one_local",
   "name": "Daikin One Local",
+  "after_dependencies": ["zeroconf"],
   "categories": [
     "climate.thermostats_heating",
     "climate.heat_pumps_air_conditioning"
   ],
   "codeowners": ["@gonzotek"],
   "config_flow": true,
+  "dhcp": [
+    {
+      "hostname": "daikinone-*"
+    }
+  ],
   "documentation": "https://github.com/gonzotek/daikin-one-local-api",
   "integration_type": "device",
   "iot_class": "local_polling",
