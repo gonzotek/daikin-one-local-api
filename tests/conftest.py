@@ -1,4 +1,4 @@
-"""Shared pytest fixtures for Daikin One Local integration tests."""
+"""Shared pytest fixtures for Daikin One Local API integration tests."""
 
 from __future__ import annotations
 
@@ -68,11 +68,11 @@ def mock_client(
 
     with (
         patch(
-            "custom_components.daikin_one_local.DaikinOneLocalClient",
+            "custom_components.daikin_one_local_api.DaikinOneLocalClient",
             return_value=client,
         ),
         patch(
-            "custom_components.daikin_one_local.config_flow.DaikinOneLocalClient",
+            "custom_components.daikin_one_local_api.config_flow.DaikinOneLocalClient",
             return_value=client,
         ),
     ):

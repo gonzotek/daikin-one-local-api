@@ -1,10 +1,10 @@
-"""Constants for the Daikin One Local integration."""
+"""Constants for the Daikin One Local API integration."""
 
 from __future__ import annotations
 
 from typing import Final
 
-DOMAIN: Final = "daikin_one_local"
+DOMAIN: Final = "daikin_one_local_api"
 
 DEFAULT_PORT: Final = 80
 DEFAULT_SCAN_INTERVAL: Final = 30

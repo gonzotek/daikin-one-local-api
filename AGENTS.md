@@ -1,6 +1,6 @@
-# AGENTS.md — Daikin One Local Home Assistant Integration
+# AGENTS.md — Daikin One Local API Home Assistant Integration
 
-This document defines the architectural plan, development standards, human-in-the-loop protocol, and safety/security guardrails for the **Daikin One Local** (`daikin_one_local`) Home Assistant Custom Integration.
+This document defines the architectural plan, development standards, human-in-the-loop protocol, and safety/security guardrails for the **Daikin One Local API** (`daikin_one_local_api`) Home Assistant Custom Integration.
 
 All AI agents and human contributors must read and follow these rules in every session.
 
@@ -8,8 +8,8 @@ All AI agents and human contributors must read and follow these rules in every s
 
 ## 1. Project Overview & Architectural Decisions
 
-- **Home Assistant Domain:** `daikin_one_local`
-- **Display Name:** `Daikin One Local`
+- **Home Assistant Domain:** `daikin_one_local_api`
+- **Display Name:** `Daikin One Local API`
 - **Distribution Target:** Home Assistant Marketplace (formerly HACS), structured for future Home Assistant Core eligibility.
 - **Protocol:** [Daikin One Local API](https://daikincomfort.com/dakin-one-local-api) (unauthenticated HTTP over LAN, mDNS `_http._tcp.local.`, JSON responses, `application/x-www-form-urlencoded` POST payloads, temperatures in °C).
 - **Standalone API Client:** From day one, protocol I/O lives in a separate async PyPI library (`aiodaikin-one-local`), pinned in `manifest.json` under `requirements`. The integration injects Home Assistant's shared `aiohttp` session (`async_get_clientsession`).
@@ -54,7 +54,7 @@ Follow current Home Assistant custom integration best practices ([Create an inte
 ```text
 daikin-one-local-api/
 ├── custom_components/
-│   └── daikin_one_local/
+│   └── daikin_one_local_api/
 │       ├── __init__.py
 │       ├── manifest.json
 │       ├── config_flow.py

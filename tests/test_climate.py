@@ -1,4 +1,4 @@
-"""Tests for the Daikin One Local climate platform."""
+"""Tests for the Daikin One Local API climate platform."""
 
 from __future__ import annotations
 
@@ -54,8 +54,8 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.daikin_one_local.climate import FAN_SCHEDULE
-from custom_components.daikin_one_local.const import DEFAULT_PORT, DOMAIN
+from custom_components.daikin_one_local_api.climate import FAN_SCHEDULE
+from custom_components.daikin_one_local_api.const import DEFAULT_PORT, DOMAIN
 
 from .conftest import TEST_HOST, TEST_MAC
 

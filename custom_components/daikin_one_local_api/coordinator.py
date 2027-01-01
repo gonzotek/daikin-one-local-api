@@ -1,4 +1,4 @@
-"""DataUpdateCoordinator for the Daikin One Local integration."""
+"""DataUpdateCoordinator for the Daikin One Local API integration."""
 
 from __future__ import annotations
 

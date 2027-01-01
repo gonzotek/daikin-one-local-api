@@ -45,7 +45,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "Daikin One Local options",
+        "title": "Daikin One Local API options",
         "description": "Adjust polling settings for this thermostat.",
         "data": {
           "scan_interval": "Polling interval (seconds)"

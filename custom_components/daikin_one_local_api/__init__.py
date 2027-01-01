@@ -1,4 +1,4 @@
-"""The Daikin One Local integration."""
+"""The Daikin One Local API integration."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ async def async_setup_entry(
     hass: HomeAssistant,
     entry: DaikinOneLocalConfigEntry,
 ) -> bool:
-    """Set up Daikin One Local from a config entry."""
+    """Set up Daikin One Local API from a config entry."""
     session = async_get_clientsession(hass)
     client = DaikinOneLocalClient(
         host=entry.data[CONF_HOST],
@@ -43,5 +43,5 @@ async def async_unload_entry(
     hass: HomeAssistant,
     entry: DaikinOneLocalConfigEntry,
 ) -> bool:
-    """Unload a Daikin One Local config entry."""
+    """Unload a Daikin One Local API config entry."""
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)

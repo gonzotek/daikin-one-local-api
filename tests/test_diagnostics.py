@@ -1,4 +1,4 @@
-"""Tests for Daikin One Local diagnostics and PII redaction."""
+"""Tests for Daikin One Local API diagnostics and PII redaction."""
 
 from __future__ import annotations
 
@@ -10,8 +10,8 @@ from homeassistant.const import CONF_HOST, CONF_MAC, CONF_PORT
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.daikin_one_local.const import DEFAULT_PORT, DOMAIN
-from custom_components.daikin_one_local.diagnostics import (
+from custom_components.daikin_one_local_api.const import DEFAULT_PORT, DOMAIN
+from custom_components.daikin_one_local_api.diagnostics import (
     async_get_config_entry_diagnostics,
 )
 

@@ -1,4 +1,4 @@
-"""Diagnostics support for the Daikin One Local integration."""
+"""Diagnostics support for the Daikin One Local API integration."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ async def async_get_config_entry_diagnostics(
     hass: HomeAssistant,
     entry: DaikinOneLocalConfigEntry,
 ) -> dict[str, Any]:
-    """Return diagnostics for a Daikin One Local config entry."""
+    """Return diagnostics for a Daikin One Local API config entry."""
     coordinator = entry.runtime_data
 
     device_info_data = (

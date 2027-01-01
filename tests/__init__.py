@@ -1,1 +1,1 @@
-"""Tests for the Daikin One Local integration."""
+"""Tests for the Daikin One Local API integration."""

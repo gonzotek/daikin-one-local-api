@@ -1,4 +1,4 @@
-"""Select platform for the Daikin One Local integration."""
+"""Select platform for the Daikin One Local API integration."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ async def async_setup_entry(
     entry: DaikinOneLocalConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up Daikin One Local select entities from a config entry."""
+    """Set up Daikin One Local API select entities from a config entry."""
     coordinator = entry.runtime_data
     if (
         coordinator.capabilities is None

@@ -1,4 +1,4 @@
-# Implementation Plan — Daikin One Local
+# Implementation Plan — Daikin One Local API
 
 > **Maintenance Protocol (Required for Every Session)**
 > 1. Update checkboxes (`[ ]` → `[/]` in progress → `[x]` done) as work progresses.
@@ -6,7 +6,7 @@
 > 3. **Explicit Human Steps:** Any step requiring the human to act (pushing commits/tags to remote, creating/linking repos, enabling thermostat settings, capturing live LAN output, installing tools, managing PyPI/GitHub releases) **must** be marked `[Human Action]` and accompanied by clear, complete, step-by-step instructions explaining what to do, how to do it, and what to report back.
 > 4. **Git & Versioning Policy:** Agents may commit verified changes locally, but **never push to remote**. Releases use CalVer `YYYY.M.N` (year.month.releaseInteger, e.g., `2026.12.1`, `2026.12.2`, `2027.1.1`) via [scripts/release.sh](scripts/release.sh).
 
-**Last Updated:** 2026-12-31  
+**Last Updated:** 2027-01-01  
 **Current Phase:** Phase 5 (Testing, CI, Quality Scale & Marketplace Release) — Automated Work Complete; Ready for Human Live Testing & Release
 
 ---
@@ -15,7 +15,7 @@
 
 - [x] Research Home Assistant Marketplace custom integration requirements (`custom_components/<domain>/`, `manifest.json`, `hacs.json`, `brand/`, `pytest-homeassistant-custom-component`).
 - [x] Research Daikin One Local API v1.0 overview (mDNS `_http._tcp.local.`, `GET /`, `GET /query/info`, `POST /control`, `POST /settings`, form-urlencoded POSTs, Celsius °C).
-- [x] Align on architecture & scope (`daikin_one_local`, separate PyPI client `aiodaikin-one-local`, 1 config entry per thermostat, full v1.0 coverage, Gold/Platinum target, Apache 2.0).
+- [x] Align on architecture & scope (`daikin_one_local_api` — renamed from `daikin_one_local` to avoid collision, separate PyPI client `aiodaikin-one-local`, 1 config entry per thermostat, full v1.0 coverage, Gold/Platinum target, Apache 2.0).
 - [x] Create [AGENTS.md](AGENTS.md) with project plan, human-action protocol, and safety/security guardrails.
 - [x] Create [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) living roadmap.
 - [x] Update [README.md](README.md) with project overview, prerequisites, and architecture.
@@ -48,7 +48,7 @@ Goal: Confirm the exact v1.0 JSON schemas, field names, enum values, mDNS TXT re
      ```
   3. Paste the outputs into the chat (or save locally outside git) so we can analyze every field and produce **sanitized** fixtures using RFC 5737 IPs (`192.0.2.10`), dummy MACs (`00:00:5E:00:53:01`), and placeholder serials/hostnames.
 - [x] **[Human Action] Verify exact `POST /control` and `POST /settings` behavior & error responses** (safe no-op + invalid-param probes against live thermostat, cross-checked with Daikin One Local API v1.0 spec — confirmed HTTP `200 OK` empty body on success and HTTP `200 OK` JSON `{"error":true,"reason":"..."}` on validation errors).
-- [x] Document the verified v1.0 protocol contract ([docs/protocol-v1.md](docs/protocol-v1.md)) and commit sanitized fixtures ([tests/fixtures/](tests/fixtures/)) using RFC 5737/7042 placeholders for use by `aiodaikin-one-local` and `daikin_one_local`.
+- [x] Document the verified v1.0 protocol contract ([docs/protocol-v1.md](docs/protocol-v1.md)) and commit sanitized fixtures ([tests/fixtures/](tests/fixtures/)) using RFC 5737/7042 placeholders for use by `aiodaikin-one-local` and `daikin_one_local_api`.
 
 ---
 
@@ -73,12 +73,12 @@ Goal: Build a clean, strictly typed, async Python library with zero Home Assista
 
 ## Phase 3: Home Assistant Custom Integration Core & Discovery
 
-Goal: Build the `custom_components/daikin_one_local/` foundation meeting Home Assistant Marketplace and Bronze/Silver/Gold structural requirements.
+Goal: Build the `custom_components/daikin_one_local_api/` foundation meeting Home Assistant Marketplace and Bronze/Silver/Gold structural requirements.
 
 - [x] **[Human Action] Approve local Python dev environment setup (when ready to run HA tests locally):**
   - Approved and created project-local `.venv/` (Python 3.14) with `pytest-homeassistant` (official replacement for deprecated `pytest-homeassistant-custom-component`), `ruff`, `mypy`, and `aiodaikin-one-local==2026.12.1`.
-- [x] Create `custom_components/daikin_one_local/` structure, `manifest.json` (with `version`, `issue_tracker`, `categories: ["climate"]`, `zeroconf`, `requirements: ["aiodaikin-one-local==2026.12.1"]`), and root `hacs.json`.
-- [x] Add `brand/icon.png` and `brand/logo.png` (original, trademark-safe rectangular wall-thermostat artwork; documented in [docs/brand-assets.md](docs/brand-assets.md)).
+- [x] Create `custom_components/daikin_one_local_api/` structure, `manifest.json` (with `version`, `issue_tracker`, `categories: ["climate"]`, `zeroconf`, `requirements: ["aiodaikin-one-local==2026.12.1"]`), and root `hacs.json`.
+- [x] Add `brand/icon.png` and `brand/logo.png` (original, trademark-safe dual-tone black glass + brushed silver artwork with vertical tick rail & radial dial; documented in [docs/brand-assets.md](docs/brand-assets.md)).
 - [x] Implement `config_flow.py`:
   - `async_step_zeroconf` + confirmation step (matching Daikin mDNS records and validating via `GET /` + `GET /query/info`).
   - `async_step_user` for manual `host` or `host:port` entry (IPv4, hostname, `.local`, and IPv6).
@@ -124,8 +124,9 @@ Goal: Achieve Gold/Platinum quality discipline, green CI, live validation, and p
   - HACS / Marketplace validation with zero ignores (`.github/workflows/hacs.yml`).
 - [x] Update `hacs.json` (remove deprecated `render_readme`), `manifest.json` (`categories`, `dhcp`, `after_dependencies`), `pyproject.toml` (Python 3.14 + PEP 735 `[dependency-groups]`), `LICENSE` (verbatim Apache-2.0), `README.md` (Marketplace-ready with exclusion tags), and `AGENTS.md`.
 - [x] Add 3-layer discovery (active `QU` mDNS scan in `async_step_user` for 1-click Marketplace install + background `dhcp` and `zeroconf` discovery) and automatic `°F`/`°C` unit matching for the `setpoint_delta` deadband number entity.
+- [x] Rename integration domain to `daikin_one_local_api` ("Daikin One Local API") to avoid third-party domain collision and redesign `brand/icon.png` & `brand/logo.png` to abstractly reflect the Daikin One hardware family (One Touch, One+, One Lite).
 - [ ] **[Human Action] Test manually on a live Home Assistant instance:**
-  1. Copy `custom_components/daikin_one_local/` into your Home Assistant `<config>/custom_components/` directory and restart Home Assistant.
+  1. Copy `custom_components/daikin_one_local_api/` into your Home Assistant `<config>/custom_components/` directory (removing any prior `daikin_one_local/` test folder) and restart Home Assistant.
   2. Verify mDNS auto-discovery appears in **Settings → Devices & Services**, complete setup, and test reading state + changing mode/setpoints/settings.
   3. Export diagnostics from the device page and confirm all sensitive fields are redacted.
 - [ ] **[Human Action] Cut & publish initial `YYYY.M.N` GitHub Release & submit to Marketplace:**

@@ -1,4 +1,4 @@
-"""Tests for the Daikin One Local config and options flows."""
+"""Tests for the Daikin One Local API config and options flows."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.daikin_one_local.config_flow import (
+from custom_components.daikin_one_local_api.config_flow import (
     _CONF_DEVICE,
     _MANUAL_OPTION,
     _DiscoveredThermostat,
@@ -30,7 +30,7 @@ from custom_components.daikin_one_local.config_flow import (
     format_host_port,
     parse_host_port,
 )
-from custom_components.daikin_one_local.const import (
+from custom_components.daikin_one_local_api.const import (
     CONF_SCAN_INTERVAL,
     DEFAULT_PORT,
     DEFAULT_SCAN_INTERVAL,
@@ -105,7 +105,7 @@ async def test_user_flow_success(
     assert result["step_id"] == "manual"
 
     with patch(
-        "custom_components.daikin_one_local.async_setup_entry", return_value=True
+        "custom_components.daikin_one_local_api.async_setup_entry", return_value=True
     ):
         result2 = await hass.config_entries.flow.async_configure(
             result["flow_id"],
@@ -130,7 +130,7 @@ async def test_user_flow_active_discovery_select(
         model="ONEPLUS",
     )
     with patch(
-        "custom_components.daikin_one_local.config_flow._async_discover_thermostats",
+        "custom_components.daikin_one_local_api.config_flow._async_discover_thermostats",
         return_value=[discovered],
     ):
         result = await hass.config_entries.flow.async_init(
@@ -141,7 +141,7 @@ async def test_user_flow_active_discovery_select(
     assert result["step_id"] == "user"
 
     with patch(
-        "custom_components.daikin_one_local.async_setup_entry", return_value=True
+        "custom_components.daikin_one_local_api.async_setup_entry", return_value=True
     ):
         result2 = await hass.config_entries.flow.async_configure(
             result["flow_id"],
@@ -171,7 +171,7 @@ async def test_user_flow_active_discovery_manual_choice(
         model="ONEPLUS",
     )
     with patch(
-        "custom_components.daikin_one_local.config_flow._async_discover_thermostats",
+        "custom_components.daikin_one_local_api.config_flow._async_discover_thermostats",
         return_value=[discovered],
     ):
         result = await hass.config_entries.flow.async_init(
@@ -207,7 +207,7 @@ async def test_user_flow_active_discovery_filters_configured(
         model="ONEPLUS",
     )
     with patch(
-        "custom_components.daikin_one_local.config_flow._async_discover_thermostats",
+        "custom_components.daikin_one_local_api.config_flow._async_discover_thermostats",
         return_value=[discovered],
     ):
         result = await hass.config_entries.flow.async_init(
@@ -342,7 +342,7 @@ async def test_zeroconf_flow_success(
     assert result["step_id"] == "discovery_confirm"
 
     with patch(
-        "custom_components.daikin_one_local.async_setup_entry", return_value=True
+        "custom_components.daikin_one_local_api.async_setup_entry", return_value=True
     ):
         result2 = await hass.config_entries.flow.async_configure(result["flow_id"], {})
 
@@ -475,7 +475,7 @@ async def test_zeroconf_without_mac_property(
     assert result["step_id"] == "discovery_confirm"
 
     with patch(
-        "custom_components.daikin_one_local.async_setup_entry", return_value=True
+        "custom_components.daikin_one_local_api.async_setup_entry", return_value=True
     ):
         result2 = await hass.config_entries.flow.async_configure(result["flow_id"], {})
 
@@ -507,7 +507,7 @@ async def test_dhcp_flow_success(
     assert result["step_id"] == "discovery_confirm"
 
     with patch(
-        "custom_components.daikin_one_local.async_setup_entry", return_value=True
+        "custom_components.daikin_one_local_api.async_setup_entry", return_value=True
     ):
         result2 = await hass.config_entries.flow.async_configure(result["flow_id"], {})
 
@@ -599,7 +599,7 @@ async def test_reconfigure_flow_success(
     assert result["step_id"] == "reconfigure"
 
     with patch(
-        "custom_components.daikin_one_local.async_setup_entry", return_value=True
+        "custom_components.daikin_one_local_api.async_setup_entry", return_value=True
     ):
         result2 = await hass.config_entries.flow.async_configure(
             result["flow_id"],

@@ -1,4 +1,4 @@
-"""Tests for the Daikin One Local select platform."""
+"""Tests for the Daikin One Local API select platform."""
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.daikin_one_local.const import DEFAULT_PORT, DOMAIN
+from custom_components.daikin_one_local_api.const import DEFAULT_PORT, DOMAIN
 
 from .conftest import TEST_HOST, TEST_MAC
 

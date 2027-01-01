@@ -1,6 +1,6 @@
-# Daikin One Local for Home Assistant
+# Daikin One Local API for Home Assistant
 
-A local-first Home Assistant custom integration (`daikin_one_local`) for **Daikin One+**, **Daikin One Touch**, and compatible **Amana** smart thermostats using the official [Daikin One Local API](https://daikincomfort.com/dakin-one-local-api).
+A local-first Home Assistant custom integration (`daikin_one_local_api`) for **Daikin One+**, **Daikin One Touch**, and compatible **Amana** smart thermostats using the official [Daikin One Local API](https://daikincomfort.com/dakin-one-local-api).
 
 Communicates directly with your thermostats over your local area network (LAN)—no Daikin cloud account, API key, or internet access required.
 
@@ -12,12 +12,12 @@ Communicates directly with your thermostats over your local area network (LAN)�
 [![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=gonzotek&repository=daikin-one-local-api&category=integration)
 
 1. Click the badge above (or open **Settings → Marketplace → ⋮ → Custom repositories**, add `https://github.com/gonzotek/daikin-one-local-api` with category **Integration**).
-2. Install **Daikin One Local** and restart Home Assistant.
+2. Install **Daikin One Local API** and restart Home Assistant.
 
 ### Manual Installation
 
 1. Download the latest release archive from [GitHub Releases](https://github.com/gonzotek/daikin-one-local-api/releases).
-2. Copy `custom_components/daikin_one_local/` into your Home Assistant `<config>/custom_components/` directory.
+2. Copy `custom_components/daikin_one_local_api/` into your Home Assistant `<config>/custom_components/` directory.
 3. Restart Home Assistant.
 <!-- ha-marketplace:exclude-end -->
 
@@ -40,7 +40,7 @@ Ensure your thermostat is on the same LAN/VLAN as Home Assistant (or that an mDN
 
 Each thermostat is configured as its own device entry:
 
-- **Guided Setup (Marketplace Install / Add Integration):** Opening **Daikin One Local** (either automatically right after installing from the Marketplace or via **Settings → Devices & Services → Add Integration**) scans your local network for Daikin One thermostats and lets you pick one from a dropdown—or choose **Enter IP address or hostname manually** (e.g., `192.0.2.10`, `thermostat.local`, or `192.0.2.10:8088`).
+- **Guided Setup (Marketplace Install / Add Integration):** Opening **Daikin One Local API** (either automatically right after installing from the Marketplace or via **Settings → Devices & Services → Add Integration**) scans your local network for Daikin One thermostats and lets you pick one from a dropdown—or choose **Enter IP address or hostname manually** (e.g., `192.0.2.10`, `thermostat.local`, or `192.0.2.10:8088`).
 - **Background Auto-Discovery (DHCP & mDNS):** Enabled thermostats are also discovered automatically in the background via DHCP (`daikinone-*`) and mDNS (`_http._tcp.local.`) under **Settings → Devices & Services**. If a thermostat's IP changes via DHCP, its MAC-based unique ID updates the stored address automatically.
 - **Reconfigure:** Use **⋮ → Reconfigure** on an existing thermostat entry to update its host or port without removing entities.
 - **Options:** Use **Configure** on an existing entry to adjust the local polling interval (`10–300` seconds; default `30` seconds).

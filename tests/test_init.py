@@ -15,8 +15,8 @@ from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, Device
 from homeassistant.helpers.update_coordinator import UpdateFailed
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.daikin_one_local.const import DEFAULT_PORT, DOMAIN
-from custom_components.daikin_one_local.entity import DaikinOneLocalEntity
+from custom_components.daikin_one_local_api.const import DEFAULT_PORT, DOMAIN
+from custom_components.daikin_one_local_api.entity import DaikinOneLocalEntity
 
 from .conftest import TEST_HOST, TEST_MAC
 
@@ -173,7 +173,7 @@ async def test_coordinator_recovers_after_transient_error(
 def test_strings_and_en_translation_in_sync() -> None:
     """Verify strings.json and translations/en.json stay identical."""
     component_dir = (
-        Path(__file__).parent.parent / "custom_components" / "daikin_one_local"
+        Path(__file__).parent.parent / "custom_components" / "daikin_one_local_api"
     )
     strings = json.loads((component_dir / "strings.json").read_text(encoding="utf-8"))
     en_translation = json.loads(

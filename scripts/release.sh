@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Cut a local YYYY.M.N (CalVer) release for Daikin One Local.
+# Cut a local YYYY.M.N (CalVer) release for Daikin One Local API.
 # Updates manifest.json version, creates a local commit + annotated tag,
 # and prints push/release commands for the human to run (never pushes).
 set -euo pipefail
 
-MANIFEST_PATH="custom_components/daikin_one_local/manifest.json"
+MANIFEST_PATH="custom_components/daikin_one_local_api/manifest.json"
 DRY_RUN=false
 EXPLICIT_VERSION=""
 
@@ -15,7 +15,7 @@ Usage: scripts/release.sh [--dry-run] [YYYY.M.N]
 Cuts a local CalVer release (year.month.releaseInteger, e.g. 2026.12.1, 2027.1.1):
   - Auto-computes the next YYYY.M.N for the current year/month from existing git tags
     unless an explicit YYYY.M.N version is provided.
-  - Updates custom_components/daikin_one_local/manifest.json "version".
+  - Updates custom_components/daikin_one_local_api/manifest.json "version".
   - Creates a local git commit and annotated git tag matching the version.
   - NEVER pushes to remote; prints exact push/release commands for you to run.
 

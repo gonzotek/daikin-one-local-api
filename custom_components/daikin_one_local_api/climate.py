@@ -1,4 +1,4 @@
-"""Climate platform for the Daikin One Local integration."""
+"""Climate platform for the Daikin One Local API integration."""
 
 from __future__ import annotations
 
@@ -74,7 +74,7 @@ async def async_setup_entry(
     entry: DaikinOneLocalConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up Daikin One Local climate entity from a config entry."""
+    """Set up Daikin One Local API climate entity from a config entry."""
     async_add_entities([DaikinOneLocalClimate(entry.runtime_data)])
 
 

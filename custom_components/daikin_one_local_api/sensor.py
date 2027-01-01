@@ -1,4 +1,4 @@
-"""Sensor platform for the Daikin One Local integration."""
+"""Sensor platform for the Daikin One Local API integration."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ _EQUIPMENT_STATE_OPTIONS: list[str] = [state.name.lower() for state in Equipment
 
 @dataclass(frozen=True, kw_only=True)
 class DaikinOneLocalSensorEntityDescription(SensorEntityDescription):
-    """Describes a Daikin One Local sensor entity."""
+    """Describes a Daikin One Local API sensor entity."""
 
     value_fn: Callable[[DaikinOneLocalCoordinator], StateType]
     exists_fn: Callable[[DaikinOneLocalCoordinator], bool] = lambda _: True
@@ -84,7 +84,7 @@ async def async_setup_entry(
     entry: DaikinOneLocalConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up Daikin One Local sensor entities from a config entry."""
+    """Set up Daikin One Local API sensor entities from a config entry."""
     coordinator = entry.runtime_data
     async_add_entities(
         DaikinOneLocalSensor(coordinator, description)
@@ -94,7 +94,7 @@ async def async_setup_entry(
 
 
 class DaikinOneLocalSensor(DaikinOneLocalEntity, SensorEntity):
-    """Representation of a Daikin One Local sensor."""
+    """Representation of a Daikin One Local API sensor."""
 
     entity_description: DaikinOneLocalSensorEntityDescription
 

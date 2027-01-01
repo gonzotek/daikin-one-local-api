@@ -1,4 +1,4 @@
-"""Base entity for the Daikin One Local integration."""
+"""Base entity for the Daikin One Local API integration."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ from .coordinator import DaikinOneLocalCoordinator
 
 
 class DaikinOneLocalEntity(CoordinatorEntity[DaikinOneLocalCoordinator]):
-    """Base class for all Daikin One Local entities."""
+    """Base class for all Daikin One Local API entities."""
 
     _attr_has_entity_name = True
 

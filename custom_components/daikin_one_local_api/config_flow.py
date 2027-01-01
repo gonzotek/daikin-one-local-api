@@ -1,4 +1,4 @@
-"""Config and options flows for the Daikin One Local integration."""
+"""Config and options flows for the Daikin One Local API integration."""
 
 from __future__ import annotations
 
@@ -239,7 +239,7 @@ async def _async_validate_host(
 
 
 class DaikinOneLocalConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Handle a config flow for Daikin One Local."""
+    """Handle a config flow for Daikin One Local API."""
 
     VERSION = 1
 
@@ -569,7 +569,7 @@ class DaikinOneLocalConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class DaikinOneLocalOptionsFlow(OptionsFlowWithReload):
-    """Handle post-setup options for Daikin One Local."""
+    """Handle post-setup options for Daikin One Local API."""
 
     async def async_step_init(
         self,
